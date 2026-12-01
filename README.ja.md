@@ -34,7 +34,7 @@
 2. パラメータ `allowed_licenses` を自社ポリシーに合わせて編集します。
 3. push します。ワークフロー `ci-sentinel` がすべてのブランチで実行されます。
 
-CircleCI には PR 専用のトリガーがなく、差分スキャンもありません。`security` ジョブは既存の脆弱性を**すべて**報告します。未対応の古い脆弱性があると全ブランチが失敗するため、下記の `osv-scanner.toml` で除外してください。
+CircleCI には PR 専用のトリガーがなく、差分スキャンもありません。`security` ジョブは既存の脆弱性を**すべて**報告します。未対応の古い脆弱性があると全ブランチが失敗するため、リポジトリのルートに `osv-scanner.toml` を置いて除外してください（osv-scanner が自動で読み込みます）。
 
 ## 設定
 
@@ -46,32 +46,6 @@ CircleCI には PR 専用のトリガーがなく、差分スキャンもあり�
 既定の許可リストは `MIT,Apache-2.0` のみです。BSD や ISC などを使う依存ライブラリは違反として報告されるため、ポリシーが許す範囲で追加してください。
 
 GitHub Actions の `uses:` には変数を使えないため、バージョンを上げる際は 2 か所を修正する必要があります。
-
-## 例外設定（任意）: `osv-scanner.toml`
-
-必須ではありません。必要な場合はリポジトリのルートに `osv-scanner.toml` を置くと、osv-scanner が自動で読み込みます。CI ファイルの修正は不要です。
-
-```toml
-# 特定の脆弱性を、期限と理由付きで無視する
-[[IgnoredVulns]]
-id = "GHSA-xxxx-xxxx-xxxx"
-ignoreUntil = 2027-03-01
-reason = "到達不能。上流の修正待ち"
-
-# deps.dev でライセンスを取得できない場合は手動で上書きする
-[[PackageOverrides]]
-name = "some-lib"
-ecosystem = "npm"
-license.override = ["MIT"]
-reason = "手動で確認済み"
-
-# 社内パッケージのライセンス検査をスキップする
-[[PackageOverrides]]
-name = "@your-org/internal-lib"
-ecosystem = "npm"
-license.ignore = true
-reason = "社内製"
-```
 
 ## 注意事項
 

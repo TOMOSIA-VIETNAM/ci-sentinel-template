@@ -34,7 +34,7 @@ Job `security` dùng reusable workflow chính thức `google/osv-scanner-action`
 2. Sửa parameter `allowed_licenses` cho đúng policy.
 3. Push. Workflow `ci-sentinel` chạy trên mọi branch.
 
-CircleCI không có trigger riêng cho PR và không quét diff: job `security` báo **mọi** lỗ hổng hiện có. Lỗ hổng cũ chưa xử lý sẽ làm mọi branch fail, hãy dùng `osv-scanner.toml` (bên dưới) để ignore.
+CircleCI không có trigger riêng cho PR và không quét diff: job `security` báo **mọi** lỗ hổng hiện có. Lỗ hổng cũ chưa xử lý sẽ làm mọi branch fail, hãy thêm `osv-scanner.toml` ở root repo để ignore (osv-scanner tự đọc).
 
 ## Cấu hình
 
@@ -46,32 +46,6 @@ CircleCI không có trigger riêng cho PR và không quét diff: job `security` 
 Mặc định allowlist chỉ có `MIT,Apache-2.0`. Dependency dùng BSD, ISC... sẽ bị báo vi phạm, hãy bổ sung nếu policy cho phép.
 
 Trên GitHub Actions, `uses:` không nhận biến, nên khi nâng version phải sửa cả hai chỗ.
-
-## Ngoại lệ (tuỳ chọn): `osv-scanner.toml`
-
-Không bắt buộc. Nếu cần, đặt file `osv-scanner.toml` ở root repo, osv-scanner tự đọc. Không cần sửa file CI.
-
-```toml
-# Bỏ qua một lỗ hổng, có hạn và lý do
-[[IgnoredVulns]]
-id = "GHSA-xxxx-xxxx-xxxx"
-ignoreUntil = 2027-03-01
-reason = "Không reachable; chờ bản vá upstream"
-
-# License không tra được từ deps.dev: ghi đè thủ công
-[[PackageOverrides]]
-name = "some-lib"
-ecosystem = "npm"
-license.override = ["MIT"]
-reason = "Đã kiểm tra thủ công"
-
-# Bỏ qua license của package nội bộ
-[[PackageOverrides]]
-name = "@your-org/internal-lib"
-ecosystem = "npm"
-license.ignore = true
-reason = "Internal"
-```
 
 ## Lưu ý
 
