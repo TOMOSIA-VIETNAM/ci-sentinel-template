@@ -49,13 +49,6 @@ Mặc định allowlist chỉ có `MIT,Apache-2.0`. Dependency dùng BSD, ISC...
 
 Trên GitHub Actions, `uses:` không nhận biến, nên khi nâng version phải sửa cả hai chỗ.
 
-## Lưu ý
-
-- **Exit code của license chưa được kiểm chứng.** Tài liệu OSV-Scanner không nêu rõ exit code khi vi phạm license. Trước khi dựa vào job `license`, chạy thử local với một license ngoài allowlist rồi kiểm tra `echo $?`. Nếu là `0`, job sẽ không fail khi vi phạm.
-- Dữ liệu license lấy từ deps.dev, nên cần truy cập mạng khi chạy.
-- GitHub Actions chỉ quét khi có PR. Lỗ hổng mới công bố cho dependency đã có sẵn sẽ chỉ bị phát hiện ở PR kế tiếp.
-- Chưa có thử nghiệm chạy thật trên GitHub/CircleCI. Hãy thử trên một repo nhỏ trước khi áp dụng rộng.
-
 ## Tham khảo
 
 - [OSV-Scanner](https://github.com/google/osv-scanner)
