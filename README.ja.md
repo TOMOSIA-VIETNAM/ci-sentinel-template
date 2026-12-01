@@ -1,6 +1,8 @@
-# CI Sentinel
+<h1 align="center">CI Sentinel</h1>
 
-[Tiếng Việt](README.md) | [日本語](README.ja.md)
+<p align="center">
+  <a href="README.md">Tiếng Việt</a> | <a href="README.ja.md">日本語</a>
+</p>
 
 [OSV-Scanner](https://github.com/google/osv-scanner) を使い、利用中のライブラリの**セキュリティ**（脆弱性）と**ライセンス**を検査する、1 ファイル完結の CI テンプレートです。ファイルを 1 つコピーするだけで動作します。
 

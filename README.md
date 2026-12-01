@@ -1,6 +1,8 @@
-# CI Sentinel
+<h1 align="center">CI Sentinel</h1>
 
-[Tiếng Việt](README.md) | [日本語](README.ja.md)
+<p align="center">
+  <a href="README.md">Tiếng Việt</a> | <a href="README.ja.md">日本語</a>
+</p>
 
 Template CI một-file để kiểm tra **bảo mật** (lỗ hổng) và **license** của các thư viện đang dùng, dựa trên [OSV-Scanner](https://github.com/google/osv-scanner). Chỉ cần copy một file vào repo là chạy.
 
