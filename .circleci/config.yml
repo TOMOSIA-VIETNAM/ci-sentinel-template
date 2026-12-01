@@ -1,0 +1,61 @@
+# CI Sentinel - single-file template for CircleCI.
+# Copy to .circleci/config.yml. No other file needed.
+# Optional: add osv-scanner.toml at repo root to ignore vulnerabilities /
+# override licenses (osv-scanner picks it up automatically).
+# Edit: allowed_licenses.
+version: 2.1
+
+parameters:
+  osv_scanner_version:
+    type: string
+    default: "v2.7.1"
+  # SPDX allowlist. Edit to match your company policy.
+  allowed_licenses:
+    type: string
+    default: "MIT,Apache-2.0"
+
+commands:
+  install-osv-scanner:
+    steps:
+      - run:
+          name: Install osv-scanner (checksum verified)
+          command: |
+            base="https://github.com/google/osv-scanner/releases/download/<< pipeline.parameters.osv_scanner_version >>"
+            curl -fsSL -o osv-scanner_linux_amd64 "$base/osv-scanner_linux_amd64"
+            curl -fsSL -o osv-scanner_SHA256SUMS "$base/osv-scanner_SHA256SUMS"
+            grep ' osv-scanner_linux_amd64$' osv-scanner_SHA256SUMS | sha256sum -c -
+            chmod +x osv-scanner_linux_amd64
+            sudo mv osv-scanner_linux_amd64 /usr/local/bin/osv-scanner
+
+jobs:
+  # Job 1: Security - fail on any known vulnerability (OSV database).
+  security:
+    docker:
+      - image: cimg/base:stable
+    steps:
+      - checkout
+      - install-osv-scanner
+      - run:
+          name: Vulnerability scan
+          command: osv-scanner scan source --recursive ./
+
+  # Job 2: License - fail if any dependency license is outside the allowlist.
+  license:
+    docker:
+      - image: cimg/base:stable
+    steps:
+      - checkout
+      - install-osv-scanner
+      - run:
+          name: License allowlist check
+          command: |
+            osv-scanner scan source \
+              --recursive \
+              --licenses="<< pipeline.parameters.allowed_licenses >>" \
+              ./
+
+workflows:
+  ci-sentinel:
+    jobs:
+      - security
+      - license

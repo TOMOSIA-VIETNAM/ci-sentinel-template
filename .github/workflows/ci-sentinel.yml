@@ -1,0 +1,68 @@
+# CI Sentinel - single-file template. Copy to .github/workflows/ci-sentinel.yml.
+# No other file needed. Optional: add osv-scanner.toml at repo root to ignore
+# vulnerabilities / override licenses (osv-scanner picks it up automatically).
+# Edit: ALLOWED_LICENSES, upload-sarif.
+name: CI Sentinel (Security + License)
+
+on:
+  pull_request:
+
+# Least privilege by default; jobs raise what they need.
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-sentinel-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  OSV_SCANNER_VERSION: v2.7.1
+  # SPDX allowlist. Edit to match your company policy.
+  ALLOWED_LICENSES: "MIT,Apache-2.0"
+
+jobs:
+  # ---------------------------------------------------------------------------
+  # Job 1: Security - scan vulnerabilities newly introduced by the PR (OSV).
+  # Optional: upload-sarif: true sends results to Security > Code scanning.
+  # ---------------------------------------------------------------------------
+  security:
+    name: Security
+    permissions:
+      actions: read
+      contents: read
+      security-events: write
+    uses: google/osv-scanner-action/.github/workflows/osv-scanner-reusable-pr.yml@v2.7.1
+    with:
+      upload-sarif: false # set true if Code scanning (GHAS) is available
+      scan-args: |-
+        --recursive
+        ./
+
+  # ---------------------------------------------------------------------------
+  # Job 2: License - fail if any dependency license is outside the allowlist.
+  # Runs osv-scanner CLI directly (the reusable workflow only documents
+  # vulnerability gating).
+  # ---------------------------------------------------------------------------
+  license:
+    name: License
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-go@v5
+        with:
+          go-version: stable
+          cache: false
+
+      - name: Install osv-scanner
+        run: go install github.com/google/osv-scanner/v2/cmd/osv-scanner@${OSV_SCANNER_VERSION}
+
+      - name: License summary + allowlist check
+        run: |
+          "$(go env GOPATH)/bin/osv-scanner" scan source \
+            --recursive \
+            --licenses="${ALLOWED_LICENSES}" \
+            ./
